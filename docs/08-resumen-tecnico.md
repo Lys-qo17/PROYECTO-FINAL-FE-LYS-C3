@@ -26,8 +26,3 @@ Se diseñó y configuró una red de campus en Packet Tracer con 8 equipos de red
 - Apagado del puerto del WLC por port-security.
 - Inicio de sesión y reinicio del WLC en Packet Tracer.
 
-## Pendiente
-
-<!-- EDITAR: actualiza esta sección con el estado final -->
-- Confirmar la red inalámbrica **Biblioteca** y **Campus** con sus laptops.
-- Probar HSRP (failover), SSH, puente raíz y pings entre todas las redes.
