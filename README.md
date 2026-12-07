@@ -194,39 +194,4 @@ Resumen de comprobaciones (lista completa en [`docs/06-verificacion.md`](docs/06
 
 Excepción documentada: el puerto del WLC en SW4 (Gig0/2) permite hasta 5 MAC, porque por él pasan las MAC de los clientes inalámbricos y con 2 el puerto se apagaba (ver [troubleshooting](docs/07-troubleshooting.md)).
 
-## Estado de las pruebas
-
-<!-- EDITAR: ajusta esta tabla con el resultado final de tus pruebas -->
-
-| Prueba | Estado |
-|---|---|
-| Enlaces P2P, rutas estáticas y DHCP en R3 | ✅ Verificado |
-| Pool WIFI entrega IP a laptops (ej. 8.37.72.23) | ✅ Verificado |
-| WLC configurado y 2 APs registrados | ✅ Verificado |
-| Red inalámbrica Corporativos | ✅ Verificado |
-| Red inalámbrica Campus | 🔲 Por verificar |
-| Red inalámbrica Biblioteca | ⚠️ Pendiente |
-| HSRP, EtherChannel, puente raíz, SSH, port-security y pings | 🔲 Por verificar |
-
-## Lecciones aprendidas
-
-Resumen de los problemas encontrados (detalle en [`docs/07-troubleshooting.md`](docs/07-troubleshooting.md)):
-
-- La *option 43* se acepta como `option 43 ip <IP-del-WLC>` en Packet Tracer; el formato `hex` dio error.
-- Un puerto con `port-security maximum 2` hacia el WLC se apaga cuando pasan más de 2 MAC de clientes inalámbricos.
-- Conviene pegar `crypto key generate rsa` aparte y responder `1024` a mano.
-- Las laptops deben usar **WPA2-PSK** (no WPA-PSK) y el SSID exacto de la WLAN.
-- Un AP solo puede pertenecer a un grupo de AP.
-- No poner Root Guard en el puerto que mira hacia el puente raíz.
-
-## Uso de IA y prompts
-
-Este proyecto se apoyó en un asistente de IA para revisar configuraciones, documentar y depurar. Los prompts usados están en [`prompts/`](prompts/). La configuración final se probó y ajustó manualmente en Packet Tracer.
-
-## Licencia
-
-Distribuido bajo licencia MIT. Ver [`LICENSE`](LICENSE).
-
----
-
 **Contacto:** [TU-USUARIO en GitHub] · <!-- EDITAR: correo o LinkedIn -->
