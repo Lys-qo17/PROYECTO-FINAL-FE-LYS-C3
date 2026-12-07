@@ -114,8 +114,7 @@ ip domain-name itla.local
 username Admin secret Cisco123
 username 20260837 secret Cisco123
 crypto key generate rsa
-
-! Escribe 1024 a mano y Enter. Cuando salga SMC1(config)# pega lo que sigue
+1024
 
 ip ssh version 2
 ip ssh time-out 60
