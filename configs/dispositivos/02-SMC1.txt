@@ -1,0 +1,124 @@
+! SMC1 - Proyecto Final Fundamentos de Enrutamiento - ITLA
+! Estudiante: Lys Yanisell Quezada Oviedo - 2026-0837 (X.X = 8.37)
+! Orden de pegado: 2 de 8
+!
+! IMPORTANTE: pegar hasta 'crypto key generate rsa', escribir 1024 a mano y
+! seguir con el resto cuando aparezca SMC1(config)#
+!
+enable
+configure terminal
+hostname SMC1
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+service password-encryption
+
+ip domain-name itla.local
+username Admin secret Cisco123
+username 20260837 secret Cisco123
+crypto key generate rsa
+
+! Escribe 1024 a mano y Enter. Cuando salga SMC1(config)# pega lo que sigue
+
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+
+line console 0
+login local
+logging synchronous
+exec-timeout 5 0
+
+line vty 0 15
+login local
+transport input ssh
+exec-timeout 5 0
+
+Vlan 2
+name Servidores
+Vlan 3
+name Empleados
+Vlan 4
+name Finanzas
+Vlan 5
+name TI
+Vlan 6
+name WIFI
+Vlan 7
+name Nativa
+
+spanning-tree mode rapid-pvst
+spanning-tree vlan 2-7 root primary
+
+ip routing
+
+interface vlan 2
+description Gateway Servidores
+ip address 8.37.74.129 255.255.255.128
+no shutdown
+
+interface vlan 3
+description Gateway Empleados
+ip address 8.37.74.1 255.255.255.128
+ip helper-address 8.37.75.97
+no shutdown
+
+interface vlan 4
+description Gateway Finanzas
+ip address 8.37.75.1 255.255.255.224
+ip helper-address 8.37.75.97
+no shutdown
+
+interface vlan 5
+description Gateway TI
+ip address 8.37.75.65 255.255.255.224
+ip helper-address 8.37.75.97
+no shutdown
+
+interface vlan 6
+description Gateway WIFI
+ip address 8.37.72.1 255.255.254.0
+ip helper-address 8.37.75.97
+no shutdown
+
+int gig1/1/1
+no switchport
+ip address 8.37.75.98 255.255.255.252
+no shutdown
+
+int range gig1/0/22 - 23
+switchport mode trunk
+switchport nonegotiate
+channel-group 2 mode active
+interface Port-channel 2
+switchport trunk native vlan 7
+switchport trunk allowed vlan 2-7
+switchport mode trunk
+switchport nonegotiate
+spanning-tree guard root
+no shutdown
+
+interface gig1/0/24
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 7
+switchport trunk allowed vlan 6-7
+spanning-tree guard root
+no shutdown
+
+int range gig1/0/1 - 21
+switchport mode access
+switchport access vlan 7
+shutdown
+
+int range gig1/1/2 - 4
+switchport mode access
+switchport access vlan 7
+shutdown
+
+end
+
+configure terminal
+ip route 0.0.0.0 0.0.0.0 8.37.75.97
+end
+write memory

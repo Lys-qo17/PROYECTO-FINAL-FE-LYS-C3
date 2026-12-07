@@ -1,0 +1,798 @@
+==========
+R3-DHCP
+==========
+
+enable 
+configure terminal 
+hostname R3-DHCP
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+
+int gig0/0/0
+Description P2P hacia R1
+ip address 8.37.75.101 255.255.255.252
+no shutdown
+
+int gig0/1/0
+Description P2P hacia R2
+ip address 8.37.75.105 255.255.255.252
+no shutdown
+
+int gig0/2/0
+Description P2P hacia SMC1
+ip address 8.37.75.97 255.255.255.252
+no shutdown
+
+int gig0/3/0
+Description P2P hacia ISP
+ip address 209.165.200.225 255.255.255.248
+no shutdown
+
+ip route 0.0.0.0 0.0.0.0 209.165.200.226
+
+ip route 8.37.74.0 255.255.255.128 8.37.75.98
+ip route 8.37.74.128 255.255.255.128 8.37.75.98
+ip route 8.37.75.0 255.255.255.224 8.37.75.98
+ip route 8.37.75.64 255.255.255.224 8.37.75.98
+ip route 8.37.72.0 255.255.254.0 8.37.75.98
+
+
+ip route 8.37.64.0 255.255.248.0 8.37.75.106
+ip route 8.37.75.32 255.255.255.224 8.37.75.106
+ip route 8.37.75.128 255.255.255.224 8.37.75.106
+
+
+ip route 8.37.64.0 255.255.248.0 8.37.75.102 10
+ip route 8.37.75.32 255.255.255.224 8.37.75.102 10
+ip route 8.37.75.128 255.255.255.224 8.37.75.102 10
+
+
+ip dhcp excluded-address 8.37.64.1 8.37.64.10
+ip dhcp excluded-address 8.37.75.33 8.37.75.36
+ip dhcp excluded-address 8.37.74.1 8.37.74.10
+ip dhcp excluded-address 8.37.75.1 8.37.75.5
+ip dhcp excluded-address 8.37.75.65 8.37.75.68
+ip dhcp excluded-address 8.37.72.1 8.37.72.20
+
+
+ip dhcp pool DOCENTES 
+network 8.37.64.0 255.255.248.0
+default-router 8.37.64.1
+dns-server 8.37.74.131
+
+ip dhcp pool ACADEMICOS
+network 8.37.75.32 255.255.255.224
+default-router 8.37.75.33
+dns-server 8.37.74.131
+
+ip dhcp pool EMPLEADOS 
+network 8.37.74.0 255.255.255.128
+default-router 8.37.74.1
+dns-server 8.37.74.131
+
+ip dhcp pool FINANZAS
+network 8.37.75.0 255.255.255.224
+default-router 8.37.75.1
+dns-server 8.37.74.131
+
+ip dhcp pool TI
+network 8.37.75.64 255.255.255.224
+default-router 8.37.75.65
+dns-server 8.37.74.131
+
+ip dhcp pool WIFI
+network 8.37.72.0 255.255.254.0
+default-router 8.37.72.1
+dns-server 8.37.74.131
+option 43 ip 8.37.72.10
+
+end
+write memory 
+
+
+
+============
+SMC1
+============
+enable 
+configure terminal
+hostname SMC1
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+service password-encryption
+
+ip domain-name itla.local
+username Admin secret Cisco123
+username 20260837 secret Cisco123
+crypto key generate rsa
+
+! Escribe 1024 a mano y Enter. Cuando salga SMC1(config)# pega lo que sigue
+
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+
+line console 0
+login local
+logging synchronous
+exec-timeout 5 0
+
+line vty 0 15
+login local
+transport input ssh
+exec-timeout 5 0
+
+Vlan 2
+name Servidores
+Vlan 3
+name Empleados
+Vlan 4
+name Finanzas
+Vlan 5
+name TI
+Vlan 6
+name WIFI
+Vlan 7
+name Nativa
+
+spanning-tree mode rapid-pvst
+spanning-tree vlan 2-7 root primary 
+
+ip routing
+
+interface vlan 2
+description Gateway Servidores 
+ip address 8.37.74.129 255.255.255.128
+no shutdown
+
+interface vlan 3
+description Gateway Empleados 
+ip address 8.37.74.1 255.255.255.128
+ip helper-address 8.37.75.97
+no shutdown
+
+interface vlan 4
+description Gateway Finanzas 
+ip address 8.37.75.1 255.255.255.224
+ip helper-address 8.37.75.97
+no shutdown
+
+interface vlan 5
+description Gateway TI
+ip address 8.37.75.65 255.255.255.224
+ip helper-address 8.37.75.97
+no shutdown
+
+interface vlan 6
+description Gateway WIFI
+ip address 8.37.72.1 255.255.254.0
+ip helper-address 8.37.75.97
+no shutdown
+
+int gig1/1/1
+no switchport
+ip address 8.37.75.98 255.255.255.252
+no shutdown
+
+int range gig1/0/22 - 23
+switchport mode trunk 
+switchport nonegotiate
+channel-group 2 mode active 
+interface Port-channel 2
+switchport trunk native vlan 7
+switchport trunk allowed vlan 2-7
+switchport mode trunk
+switchport nonegotiate
+spanning-tree guard root
+no shutdown
+
+interface gig1/0/24
+switchport mode trunk 
+switchport nonegotiate
+switchport trunk native vlan 7
+switchport trunk allowed vlan 6-7
+spanning-tree guard root
+no shutdown
+
+int range gig1/0/1 - 21
+switchport mode access
+switchport access vlan 7
+shutdown
+
+int range gig1/1/2 - 4
+switchport mode access
+switchport access vlan 7
+shutdown
+
+end
+
+configure terminal
+ip route 0.0.0.0 0.0.0.0 8.37.75.97
+end
+write memory
+
+
+=============
+SW3
+=============
+enable
+configure terminal 
+hostname SW3
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+
+Vlan 2
+name Servidores
+Vlan 3
+name Empleados
+Vlan 4
+name Finanzas
+Vlan 5
+name TI
+Vlan 6
+name WIFI
+Vlan 7
+name Nativa
+
+
+spanning-tree mode rapid-pvst
+spanning-tree portfast bpduguard default
+
+int range gig0/1 - 2
+switchport mode trunk
+switchport nonegotiate
+channel-group 2 mode active 
+interface Port-channel 2
+switchport trunk native vlan 7
+switchport trunk allowed vlan 2-7
+switchport mode trunk
+switchport nonegotiate
+no shutdown
+
+int range fa0/1 - 3
+description VLAN2
+switchport mode access
+switchport access vlan 2
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+
+int range fa0/4 - 8
+description VLAN3
+switchport mode access
+switchport access vlan 3
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+
+int range fa0/9 - 11
+description VLAN4
+switchport mode access
+switchport access vlan 4
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+
+int range fa0/12 - 13
+description VLAN5
+switchport mode access
+switchport access vlan 5
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+
+int range fa0/14 - 18
+description VLAN6
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+
+int range fa0/19 - 24
+description VLAN7
+switchport mode access
+switchport access vlan 7
+shutdown
+
+end
+write memory
+
+
+=============
+SW4
+=============
+enable
+configure terminal 
+hostname SW4
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+
+Vlan 6
+name WIFI
+vlan 7
+name Native
+
+spanning-tree mode rapid-pvst
+spanning-tree portfast bpduguard default
+
+ip dhcp snooping
+ip dhcp snooping vlan 6
+no ip dhcp snooping information option 
+
+int gig0/1
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 7
+switchport trunk allowed vlan 6-7
+ip dhcp snooping trust
+no shutdown
+
+int fa0/2 
+description AP-BIBLIOTECA
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+ip dhcp snooping limit rate 15
+
+int gig0/2 
+description WLC
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 5
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+ip dhcp snooping trust
+
+int fa0/3 
+description AP-LOBBY
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+ip dhcp snooping limit rate 15
+
+int range fa0/1 , fa0/4 - 24
+description Native
+switchport mode access
+switchport access vlan 7
+shutdown
+
+end
+write memory
+
+
+============
+R1
+============
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+
+int gig0/0/0
+description P2P hacia R3-DHCP
+ip address 8.37.75.102 255.255.255.252
+no shutdown
+exit
+
+int gig0/0
+no ip address
+no shutdown
+exit
+
+int gig0/0.300
+description Docentes 
+encapsulation dot1q 300
+ip address 8.37.64.2 255.255.248.0
+ip helper-address 8.37.75.101
+standby version 2
+standby 300 ip 8.37.64.1
+standby 300 priority 100
+standby 300 preempt
+exit
+
+
+int gig0/0.500
+description Academicos
+encapsulation dot1q 500
+ip address 8.37.75.34 255.255.255.224
+ip helper-address 8.37.75.101
+standby version 2
+standby 500 ip 8.37.75.33
+standby 500 priority 100
+standby 500 preempt
+exit
+
+int gig0/0.999
+description Admin-Nativa
+encapsulation dot1q 999 native
+ip address 8.37.75.130 255.255.255.224
+standby version 2
+standby 999 ip 8.37.75.129
+standby 999 priority 100
+standby 999 preempt
+exit
+
+ip route 0.0.0.0 0.0.0.0 8.37.75.101
+end
+write memory
+
+
+==========
+R2
+==========
+enable
+configure terminal
+hostname R2
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+
+int gig0/1/0
+description P2P hacia R3-DHCP
+ip address 8.37.75.106 255.255.255.252
+no shutdown
+exit
+
+int gig0/1
+no ip address
+no shutdown
+exit
+
+int gig0/1.300
+description Docentes 
+encapsulation dot1q 300
+ip address 8.37.64.3 255.255.248.0
+ip helper-address 8.37.75.105
+standby version 2
+standby 300 ip 8.37.64.1
+standby 300 priority 110
+standby 300 preempt
+exit
+
+
+int gig0/1.500
+description Academicos
+encapsulation dot1q 500
+ip address 8.37.75.35 255.255.255.224
+ip helper-address 8.37.75.105
+standby version 2
+standby 500 ip 8.37.75.33
+standby 500 priority 110
+standby 500 preempt
+exit
+
+int gig0/1.999
+description Admin-Nativa
+encapsulation dot1q 999 native
+ip address 8.37.75.131 255.255.255.224
+standby version 2
+standby 999 ip 8.37.75.129
+standby 999 priority 110
+standby 999 preempt
+exit
+
+ip route 0.0.0.0 0.0.0.0 8.37.75.105
+end
+write memory
+
+
+
+===========
+SW1
+===========
+enable 
+configure terminal 
+hostname SW1
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+
+Vlan 300
+name Docentes
+Vlan 500
+name Academicos
+Vlan 999
+name Admin-Nativa
+Vlan 7
+name Nativa
+exit
+
+spanning-tree mode rapid-pvst
+spanning-tree vlan 300,500,999 root secondary
+spanning-tree portfast bpduguard default
+
+int range fa0/23 - 24
+description EtherChannel 1 hacia sw2
+switchport mode trunk 
+switchport nonegotiate
+channel-group 1 mode active
+no shutdown
+int port-channel 1
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport mode trunk 
+switchport nonegotiate
+exit
+
+int gig0/1
+description trunk hacia R1 gig0/0
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport mode trunk
+switchport nonegotiate
+no shutdown
+exit
+
+int range fa0/9 , fa0/17
+description Academicos
+switchport mode access
+switchport access vlan 500
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+exit
+
+
+int range fa0/5 - 6 , fa0/20
+description Docentes
+switchport mode access
+switchport access vlan 300
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+exit
+
+int range fa0/1 - 4 , fa0/7 - 8 , fa0/10 - 16 , fa0/18 - 19 , fa0/21 - 22 , gig0/2
+switchport mode access
+switchport access vlan 7
+shutdown
+exit
+end
+write memory
+
+
+==========
+SW2
+===========
+enable 
+configure terminal 
+hostname SW2
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+
+Vlan 300
+name Docentes
+Vlan 500
+name Academicos
+Vlan 999
+name Admin-Nativa
+Vlan 7
+name Nativa
+exit
+
+spanning-tree mode rapid-pvst
+spanning-tree vlan 300,500,999 root primary
+spanning-tree portfast bpduguard default
+
+int range fa0/23 - 24
+description EtherChannel 1 hacia sw1
+switchport mode trunk 
+switchport nonegotiate
+channel-group 1 mode active
+no shutdown
+int port-channel 1
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport mode trunk 
+switchport nonegotiate
+exit
+
+int gig0/1
+description trunk hacia R2 gig0/1
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport mode trunk
+switchport nonegotiate
+no shutdown
+exit
+
+int range fa0/5 - 6 , fa0/20
+description Docentes
+switchport mode access
+switchport access vlan 300
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+exit
+
+int range fa0/9 , fa0/17
+description Academicos
+switchport mode access
+switchport access vlan 500
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+exit
+
+int range fa0/1 - 4 , fa0/7 - 8 , fa0/10 - 16 , fa0/18 - 19 , fa0/21 - 22 , gig0/2
+switchport mode access
+switchport access vlan 7
+shutdown
+exit
+end
+write memory
+
+
+
+=============
+SERVIDORES Y PCs (a mano, no se pega)
+=============
+SERVIDORES: clic en el servidor > Desktop > IP Configuration > Static
+
+MAIL      IP 8.37.74.130   Mask 255.255.255.128   GW 8.37.74.129   DNS 8.37.74.131
+DNS-WEB   IP 8.37.74.131   Mask 255.255.255.128   GW 8.37.74.129   DNS 8.37.74.131
+FTP       IP 8.37.74.132   Mask 255.255.255.128   GW 8.37.74.129   DNS 8.37.74.131
+
+PCs: clic en la PC > Desktop > IP Configuration > DHCP
+Si no toma IP: Static, luego DHCP otra vez, y esperar unos 30 segundos.
+
+
+=============
+WLC, APs Y LAPTOPS (por interfaz grafica, no se pega)
+=============
+Puertos de SW4 (ya estan en el TXT): Fa0/2 = AP-BIBLIOTECA, Fa0/3 = AP-LOBBY, Gig0/2 = WLC.
+
+0) IP del WLC: clic en el WLC > Config > Management
+   IPv4 8.37.72.10 | Mask 255.255.254.0 | GW 8.37.72.1 | DNS 8.37.74.131
+   Prueba: desde Admin_TI ping 8.37.72.10 (los primeros pueden dar timeout)
+
+1) Asistente (desde una PC con cable: Desktop > Web Browser > http://8.37.72.10)
+   Crear usuario Admin y password Cisco123
+   System Name WLC-20260837 | Country Dominican Republic (DO)
+   Management IP 8.37.72.10 | Mask 255.255.254.0 | GW 8.37.72.1 | VLAN ID 0
+   Employee Network ON | Name Corporativos | WPA2 Personal | Cisco123
+   VLAN Management VLAN | DHCP Server 8.37.75.97 | Guest OFF
+   Advanced por defecto > Apply > OK
+   Esperar el reinicio con Fast Forward Time
+
+2) Entrar: https://8.37.72.10 (ahora con la "s") > Login Admin / Cisco123
+
+3) APs: MONITOR > Access Point Summary > All APs: Total 2, Up 2
+   WIRELESS > All APs: AP-BIBLIOTECA y AP-LOBBY (IP 8.37.72.x)
+
+4) WLANs > Create New > Go
+   Biblioteca (SSID Biblioteca) y Campus (SSID Campus), los dos con:
+   General: Status Enabled, Interface management > Apply
+   Security > Layer 2: WPA+WPA2, WPA2 + AES, PSK = Enable, 802.1X = Disable,
+   clave Cisco123 (ASCII) > Apply
+   Corporativos ya la crea el asistente: revisar que tenga PSK Enable y Cisco123.
+   Las 3 deben decir Enabled y [WPA2][Auth(PSK)]
+
+5) WLANs > Advanced > AP Groups > Add Group
+   Grupo-BIBLIOTECA: WLANs = Corporativos + Biblioteca | APs = AP-BIBLIOTECA
+   Grupo-LOBBY:      WLANs = Campus + Corporativos     | APs = AP-LOBBY
+   Un AP no puede estar en los dos grupos.
+   Al final: Save Configuration (arriba a la derecha)
+
+6) Laptops: Physical > apagar > quitar el modulo Ethernet > poner WPC300N > encender
+   Config > Wireless0: SSID (Biblioteca / Corporativos / Campus), WPA2-PSK,
+   clave Cisco123, DHCP
+   Deben tomar IP 8.37.72.x o 8.37.73.x con GW 8.37.72.1
+   Pruebas: ping 8.37.72.1 / ping 8.37.74.131 / ping 8.37.75.65
+
+
+=============
+COMPROBACIONES
+=============
+R3-DHCP     show ip interface brief / show ip dhcp pool / show ip route
+SMC1        show etherchannel summary (Po2 = SU) / show ip ssh
+R1 y R2     show standby brief (R2 debe salir Active)
+SW1 y SW2   show etherchannel summary (Po1 = SU)
+SW2         show spanning-tree vlan 300 (This bridge is the root)
+SW3         show etherchannel summary (Po2 = SU)
+SW4         show interfaces status / show port-security
+SSH         desde una PC: ssh -l Admin 8.37.75.65 y ssh -l 20260837 8.37.75.65
+Guardar cada equipo con write memory y guardar el .pkt

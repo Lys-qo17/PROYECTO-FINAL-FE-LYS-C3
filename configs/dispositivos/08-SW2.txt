@@ -1,0 +1,86 @@
+! SW2 - Proyecto Final Fundamentos de Enrutamiento - ITLA
+! Estudiante: Lys Yanisell Quezada Oviedo - 2026-0837 (X.X = 8.37)
+! Orden de pegado: 8 de 8
+!
+enable
+configure terminal
+hostname SW2
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+
+Vlan 300
+name Docentes
+Vlan 500
+name Academicos
+Vlan 999
+name Admin-Nativa
+Vlan 7
+name Nativa
+exit
+
+spanning-tree mode rapid-pvst
+spanning-tree vlan 300,500,999 root primary
+spanning-tree portfast bpduguard default
+
+int range fa0/23 - 24
+description EtherChannel 1 hacia sw1
+switchport mode trunk
+switchport nonegotiate
+channel-group 1 mode active
+no shutdown
+int port-channel 1
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport mode trunk
+switchport nonegotiate
+exit
+
+int gig0/1
+description trunk hacia R2 gig0/1
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport mode trunk
+switchport nonegotiate
+no shutdown
+exit
+
+int range fa0/5 - 6 , fa0/20
+description Docentes
+switchport mode access
+switchport access vlan 300
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+exit
+
+int range fa0/9 , fa0/17
+description Academicos
+switchport mode access
+switchport access vlan 500
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+exit
+
+int range fa0/1 - 4 , fa0/7 - 8 , fa0/10 - 16 , fa0/18 - 19 , fa0/21 - 22 , gig0/2
+switchport mode access
+switchport access vlan 7
+shutdown
+exit
+end
+write memory

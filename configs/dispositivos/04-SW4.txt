@@ -1,0 +1,84 @@
+! SW4 - Proyecto Final Fundamentos de Enrutamiento - ITLA
+! Estudiante: Lys Yanisell Quezada Oviedo - 2026-0837 (X.X = 8.37)
+! Orden de pegado: 4 de 8
+!
+enable
+configure terminal
+hostname SW4
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+
+Vlan 6
+name WIFI
+vlan 7
+name Native
+
+spanning-tree mode rapid-pvst
+spanning-tree portfast bpduguard default
+
+ip dhcp snooping
+ip dhcp snooping vlan 6
+no ip dhcp snooping information option
+
+int gig0/1
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 7
+switchport trunk allowed vlan 6-7
+ip dhcp snooping trust
+no shutdown
+
+int fa0/2
+description AP-BIBLIOTECA
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+ip dhcp snooping limit rate 15
+
+int gig0/2
+description WLC
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 5
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+ip dhcp snooping trust
+
+int fa0/3
+description AP-LOBBY
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+ip dhcp snooping limit rate 15
+
+int range fa0/1 , fa0/4 - 24
+description Native
+switchport mode access
+switchport access vlan 7
+shutdown
+
+end
+write memory

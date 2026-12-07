@@ -1,0 +1,98 @@
+! R3-DHCP - Proyecto Final Fundamentos de Enrutamiento - ITLA
+! Estudiante: Lys Yanisell Quezada Oviedo - 2026-0837 (X.X = 8.37)
+! Orden de pegado: 1 de 8
+!
+enable
+configure terminal
+hostname R3-DHCP
+no ip domain-lookup
+banner motd #Acceso restringido por Lys Yanisell Quezada Oviedo-20260837#
+enable secret Cisco123
+
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+
+int gig0/0/0
+Description P2P hacia R1
+ip address 8.37.75.101 255.255.255.252
+no shutdown
+
+int gig0/1/0
+Description P2P hacia R2
+ip address 8.37.75.105 255.255.255.252
+no shutdown
+
+int gig0/2/0
+Description P2P hacia SMC1
+ip address 8.37.75.97 255.255.255.252
+no shutdown
+
+int gig0/3/0
+Description P2P hacia ISP
+ip address 209.165.200.225 255.255.255.248
+no shutdown
+
+ip route 0.0.0.0 0.0.0.0 209.165.200.226
+
+ip route 8.37.74.0 255.255.255.128 8.37.75.98
+ip route 8.37.74.128 255.255.255.128 8.37.75.98
+ip route 8.37.75.0 255.255.255.224 8.37.75.98
+ip route 8.37.75.64 255.255.255.224 8.37.75.98
+ip route 8.37.72.0 255.255.254.0 8.37.75.98
+
+
+ip route 8.37.64.0 255.255.248.0 8.37.75.106
+ip route 8.37.75.32 255.255.255.224 8.37.75.106
+ip route 8.37.75.128 255.255.255.224 8.37.75.106
+
+
+ip route 8.37.64.0 255.255.248.0 8.37.75.102 10
+ip route 8.37.75.32 255.255.255.224 8.37.75.102 10
+ip route 8.37.75.128 255.255.255.224 8.37.75.102 10
+
+
+ip dhcp excluded-address 8.37.64.1 8.37.64.10
+ip dhcp excluded-address 8.37.75.33 8.37.75.36
+ip dhcp excluded-address 8.37.74.1 8.37.74.10
+ip dhcp excluded-address 8.37.75.1 8.37.75.5
+ip dhcp excluded-address 8.37.75.65 8.37.75.68
+ip dhcp excluded-address 8.37.72.1 8.37.72.20
+
+
+ip dhcp pool DOCENTES
+network 8.37.64.0 255.255.248.0
+default-router 8.37.64.1
+dns-server 8.37.74.131
+
+ip dhcp pool ACADEMICOS
+network 8.37.75.32 255.255.255.224
+default-router 8.37.75.33
+dns-server 8.37.74.131
+
+ip dhcp pool EMPLEADOS
+network 8.37.74.0 255.255.255.128
+default-router 8.37.74.1
+dns-server 8.37.74.131
+
+ip dhcp pool FINANZAS
+network 8.37.75.0 255.255.255.224
+default-router 8.37.75.1
+dns-server 8.37.74.131
+
+ip dhcp pool TI
+network 8.37.75.64 255.255.255.224
+default-router 8.37.75.65
+dns-server 8.37.74.131
+
+ip dhcp pool WIFI
+network 8.37.72.0 255.255.254.0
+default-router 8.37.72.1
+dns-server 8.37.74.131
+option 43 ip 8.37.72.10
+
+end
+write memory
