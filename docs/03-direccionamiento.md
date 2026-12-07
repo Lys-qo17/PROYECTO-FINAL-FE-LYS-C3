@@ -75,8 +75,3 @@ Primera utilizable = IP virtual (gateway), segunda = R1, tercera = R2. R2 tiene 
 
 Todos entregan como DNS `8.37.74.131` (DNS-WEB). El pool WIFI incluye `option 43 ip 8.37.72.10` para que los APs encuentren el WLC.
 
-## Datos asumidos
-
-El enunciado no define: el número de VLAN de WIFI (se usó **6**), la red de la VLAN 999 (se usó **8.37.75.128/27**) y las IP de los servidores y del WLC. Si el profesor indica otros valores, solo cambian esas líneas.
-
-La hoja de cálculo [`../excel/`](../excel/) recalcula todo con fórmulas: basta con cambiar X.X o los hosts.
