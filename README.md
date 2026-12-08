@@ -1,6 +1,6 @@
 # Red empresarial segmentada con VLSM, HSRP, LACP y WLC
 
-**Proyecto Final · Fundamentos de Enrutamiento (FE TI-202, 2026-C2)**
+**Proyecto Final · Fundamentos de Enrutamiento (FE TI-202, 2026-C3)**
 Instituto Tecnológico de las Américas (ITLA) · Centro de Excelencia de Redes y Seguridad · Prof. Onel Luis Pelegrino
 
 ![Cisco Packet Tracer](https://img.shields.io/badge/Cisco-Packet%20Tracer-1BA0D7?logo=cisco&logoColor=white)
