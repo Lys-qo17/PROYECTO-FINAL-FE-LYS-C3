@@ -194,4 +194,4 @@ Resumen de comprobaciones (lista completa en [`docs/06-verificacion.md`](docs/06
 
 Excepción documentada: el puerto del WLC en SW4 (Gig0/2) permite hasta 5 MAC, porque por él pasan las MAC de los clientes inalámbricos y con 2 el puerto se apagaba (ver [troubleshooting](docs/07-troubleshooting.md)).
 
-**Contacto:** [TU-USUARIO en GitHub] · <!-- EDITAR: correo o LinkedIn -->
+**Contacto:** https://www.linkedin.com/in/lys-yanisell-quezada-oviedo-8b3b7638b/ · <!-- EDITAR: correo o LinkedIn -->
