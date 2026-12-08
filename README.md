@@ -11,7 +11,7 @@ Instituto Tecnológico de las Américas (ITLA) · Centro de Excelencia de Redes 
 
 Diseño, configuración y documentación de una red de campus en **Cisco Packet Tracer**: direccionamiento por VLSM, enrutamiento entre VLAN, redundancia de gateway con HSRP, agregación de enlaces con LACP, DHCP centralizado, red inalámbrica con controlador (WLC) y seguridad de switch.
 
-> **Autora:** Lys Yanisell Quezada Oviedo · Matrícula 2026-0837**
+> **Autora:** Lys Yanisell Quezada Oviedo · Matrícula 2026-0837
 
 ---
 
